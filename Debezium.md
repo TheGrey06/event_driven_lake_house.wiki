@@ -1,0 +1,75 @@
+# Getting started with Debezium
+To be able to install Debezium CDC connector for Kafka you can follow the steps in this page.
+
+## Download Debezium
+Check the [Debezium](https://debezium.io/documentation/reference/stable/install.html) download page for the connector that you need to install for your project. If you are following this project/tutorial you want to install the PostgreSQL Debezium connector.
+
+## Configure Postgres
+
+1. Set up the PostgreSQL Database: Enable logical replication in PostgreSQL
+
+```
+ALTER SYSTEM SET wal_level = logical;
+ALTER SYSTEM SET max_replication_slots = 4;
+ALTER SYSTEM SET max_wal_senders = 4;
+SELECT pg_reload_conf();
+```
+
+2. Create a replication user:
+```
+CREATE ROLE debezium WITH REPLICATION LOGIN PASSWORD 'dbpassword';
+
+```
+
+3. Create a publication:
+```
+CREATE PUBLICATION my_publication FOR ALL TABLES;
+
+```
+4. Grant REPLICATION Privileges
+```
+ALTER USER your_postgres_user WITH REPLICATION;
+
+```
+
+## Configure Debezium, Kafka
+
+1. Extract the Connector: Extract the connector into the Kafka plugins directory:
+```
+mkdir -p kafka/plugins
+tar -xvf debezium-connector-postgres-1.9.7.Final-plugin.tar.gz -C kafka/plugins
+```
+
+2. Configure Kafka Connect by creating a configuration file named **connect-standalone.properties **under the Kafka config directory with the following content:
+
+```
+bootstrap.servers=localhost:9092
+key.converter=org.apache.kafka.connect.json.JsonConverter
+value.converter=org.apache.kafka.connect.json.JsonConverter
+key.converter.schemas.enable=true
+value.converter.schemas.enable=true
+offset.storage.file.filename=/tmp/connect.offsets
+offset.flush.interval.ms=10000
+plugin.path=/home/goku/kafka_2.13-3.5.0/plugins
+key.converter.schemas.enable=false
+value.converter.schemas.enable=false
+```
+
+3. Create a **postgresql-connector.properties** file under the Kafka **config** directory with the following content:
+```
+name=debezium-postgres-connector
+connector.class=io.debezium.connector.postgresql.PostgresConnector
+tasks.max=1
+database.hostname=localhost
+database.port=5432
+database.user=debezium2
+database.password=password
+database.dbname=dos
+database.server.name=localhost
+table.whitelist=dos.public.*
+topic.prefix=dos_
+plugin.name: pgoutput
+transforms=unwrap
+transforms.unwrap.type=io.debezium.transforms.ExtractNewRecordState
+transforms.unwrap.drop.tombstones=false
+```
