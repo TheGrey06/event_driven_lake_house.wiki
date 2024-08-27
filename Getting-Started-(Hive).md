@@ -40,4 +40,6 @@ To use the Hive [command line interface](https://cwiki.apache.org/confluence/dis
 $HIVE_HOME/bin/hive
 ```
 
+***
+
 Remember to remove the **log4j-slf4j-impl-2.17.1.jar.backup** and the **guava-19.0.jar.backup** jar files (the guava file must be replaced with guava-27.0-jre.jar) which you can find in Hadoop shared/lib folder.
