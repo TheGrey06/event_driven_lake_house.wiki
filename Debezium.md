@@ -18,7 +18,6 @@ SELECT pg_reload_conf();
 2. Create a replication user:
 ```
 CREATE ROLE debezium WITH REPLICATION LOGIN PASSWORD 'dbpassword';
-
 ```
 
 3. Create a publication:
@@ -27,9 +26,21 @@ CREATE PUBLICATION my_publication FOR ALL TABLES;
 
 ```
 4. Grant REPLICATION Privileges
+
 ```
 ALTER USER your_postgres_user WITH REPLICATION;
-
+```
+5. Open postgresql.conf in a text editor with superuser privileges. For example:
+```
+sudo nano /etc/postgresql/14/main/postgresql.conf
+```
+Find the line that sets wal_level. If it’s commented out, uncomment it. If it’s set to replica, change it to logical:
+```
+wal_level = logical
+```
+6. Grant Superuser Privileges to the User- Replace your_user with the name of the user you’re using for Debezium:
+```
+ALTER USER your_user WITH SUPERUSER;
 ```
 
 ## Configure Debezium, Kafka
