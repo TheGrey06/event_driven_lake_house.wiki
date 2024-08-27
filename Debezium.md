@@ -84,3 +84,19 @@ transforms=unwrap
 transforms.unwrap.type=io.debezium.transforms.ExtractNewRecordState
 transforms.unwrap.drop.tombstones=false
 ```
+
+4. Run Kafka Connect with the Debezium Connector.
+Now, you can run Kafka Connect with the Debezium PostgreSQL connector:
+
+```
+kafka/bin/connect-standalone.sh kafka/config/connect-standalone.properties kafka/config/postgresql-connector.properties
+```
+
+5. Verify Kafka Topics
+```
+$ kafka/bin/kafka-topics.sh --list --bootstrap-server localhost:9092
+```
+6. Consume messages from Kafka
+```
+kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic your_postgres_server.public.your_table_name --from-beginning
+```
